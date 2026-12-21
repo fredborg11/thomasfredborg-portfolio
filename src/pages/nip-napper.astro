@@ -85,7 +85,7 @@ let animalDeck=[];
 function shuffleAnimals(){
  const deck=animals.map((_,i)=>i);
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
- if(deck[0]===lastAnimal)[deck[0],deck[1]]=[deck[1],deck[0]];
+ if(deck[deck.length-1]===lastAnimal)[deck[deck.length-1],deck[deck.length-2]]=[deck[deck.length-2],deck[deck.length-1]];
  animalDeck=deck;
 }
 function nextAnimal(){if(!animalDeck.length)shuffleAnimals();lastAnimal=animalDeck.pop();return lastAnimal}
