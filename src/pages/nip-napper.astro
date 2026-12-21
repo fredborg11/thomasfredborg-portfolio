@@ -65,6 +65,11 @@ button{font:inherit;cursor:pointer}.game{width:min(94vw,650px);padding:24px 12px
 .answer.show{opacity:1;transform:scale(1) rotate(0);pointer-events:auto}
 .animal{font-size:clamp(62px,14vw,105px);line-height:1;margin-bottom:8px;filter:drop-shadow(3px 4px #30204c18)}
 .animal-name{font-size:clamp(22px,5vw,36px);line-height:1.05;font-weight:1000;color:#ff4f91;text-transform:uppercase;letter-spacing:-.04em}
+.speech-bubble{position:relative;margin:8px 0 2px;padding:8px 13px;border:3px solid #30204c;border-radius:16px;background:#fff;color:#30204c;font-size:12px;font-weight:1000;box-shadow:0 3px 0 #ff77a8;min-height:32px}
+.speech-bubble:after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;background:#fff;border-right:3px solid #30204c;border-bottom:3px solid #30204c;transform:translateX(-50%) rotate(45deg)}
+.spell-row{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:11px;min-height:34px}
+.spell-letter{width:25px;height:30px;display:grid;place-items:center;border-radius:7px;background:#e8ddff;color:#30204c;font-size:17px;font-weight:1000;opacity:.5;transform:scale(.88);transition:transform .14s,opacity .14s,background .14s}
+.spell-letter.active{opacity:1;transform:scale(1.2) translateY(-4px);background:#ffe45c;box-shadow:0 3px 0 #ff77a8}
 .animal-sound{font-size:13px;font-weight:1000;color:#6b4c91;margin-top:7px;letter-spacing:.04em}
 .answer-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
 .hear{border:3px solid #30204c;border-radius:999px;background:#ffe45c;color:#30204c;padding:10px 16px;font-size:13px;font-weight:1000;box-shadow:0 4px 0 #30204c}
@@ -97,7 +102,7 @@ button{font:inherit;cursor:pointer}.game{width:min(94vw,650px);padding:24px 12px
 <button class="flap" data-color="blue" aria-label="Vælg blå">●</button>
 <button class="flap" data-color="green" aria-label="Vælg grøn">◆</button>
 </div>
-<section class="answer" id="answer" aria-live="polite"><div class="animal" id="animal">🦆</div><div class="animal-name" id="animalName">NÆBDYR!</div><p class="animal-sound" id="animalSound"></p><p class="animal-joke" id="animalJoke"></p><div class="answer-actions"><button class="hear" id="hear">HØR DYRET! 🔊</button><button class="again" id="again">IGEN, IGEN! 🎉</button></div></section>
+<section class="answer" id="answer" aria-live="polite"><div class="animal" id="animal">🦆</div><div class="animal-name" id="animalName">NÆBDYR!</div><div class="speech-bubble" id="speechBubble">HEJ! HVEM ER DU?</div><div class="spell-row" id="spellRow" aria-label="Stav dyrets navn"></div><p class="animal-sound" id="animalSound"></p><p class="animal-joke" id="animalJoke"></p><div class="answer-actions"><button class="hear" id="hear">HØR DYRET! 🔊</button><button class="again" id="again">IGEN, IGEN! 🎉</button></div></section>
 </div></div>
 </main>
 <script>
@@ -124,10 +129,17 @@ function nextAnimal(){if(!animalDeck.length)shuffleAnimals();lastAnimal=animalDe
 shuffleAnimals();
 const learning=document.querySelector("#learning"),face=document.querySelector("#face");
 let audioContext=null;
-function sound(kind="pop"){
+function warmAudio(){
  try{
   audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
   if(audioContext.state==="suspended")audioContext.resume();
+ }catch(e){}
+}
+document.addEventListener("pointerdown",warmAudio,{capture:true,passive:true});
+document.addEventListener("touchstart",warmAudio,{capture:true,passive:true});
+function sound(kind="pop"){
+ try{
+  warmAudio();if(!audioContext)return;
   const now=audioContext.currentTime,osc=audioContext.createOscillator(),gain=audioContext.createGain();
   const tones={pop:[520,760],tick:[660,880],reveal:[330,660],boing:[240,520]};
   const pair=tones[kind]||tones.pop;osc.type=kind==="reveal"?"triangle":"sine";osc.frequency.setValueAtTime(pair[0],now);osc.frequency.exponentialRampToValueAtTime(pair[1],now+.11);
@@ -137,8 +149,7 @@ function sound(kind="pop"){
 }
 function animalSound(index){
  try{
-  audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
-  if(audioContext.state==="suspended")audioContext.resume();
+  warmAudio();if(!audioContext)return;
   const patterns=[
    {text:"KVÆK-KVÆK!",notes:[[520,0.12],[390,0.16],[460,0.1]],wave:"sawtooth"},
    {text:"IIIIIH! HØJT OPPE!",notes:[[880,0.12],[1040,0.16],[1320,0.2]],wave:"sine"},
@@ -174,9 +185,25 @@ async function countOpen(sequence){
 function showChoices(labels){
  choices.forEach((b,i)=>{b.textContent=labels[i];b.disabled=false});
 }
+async function spellAnimalName(name){
+ const row=document.querySelector("#spellRow"),bubble=document.querySelector("#speechBubble");
+ const letters=[...name.replace(/[^A-ZÆØÅ]/gi,"")];
+ row.innerHTML=letters.map((letter,i)=>'<span class="spell-letter" data-index="'+i+'">'+letter+'</span>').join("");
+ const tiles=[...row.querySelectorAll(".spell-letter")];
+ bubble.textContent="NU STAVER VI MIT NAVN!";
+ for(let i=0;i<tiles.length;i++){
+  tiles.forEach(t=>t.classList.remove("active"));tiles[i].classList.add("active");
+  bubble.textContent=letters[i]+"!";
+  sound("tick");
+  await wait(360);
+ }
+ tiles.forEach(t=>t.classList.remove("active"));
+ bubble.textContent="SÅDAN! DU KAN STAVE MIT NAVN!";
+}
 function showResult(index){
  const a=animals[index],animalEl=document.querySelector("#animal");animalEl.className="animal "+(["platypus","giraffe","penguin","sloth","flamingo","frog","hedgehog","octopus"][index]);animalEl.textContent=a.emoji;document.querySelector("#animalName").textContent="DU ER EN "+a.name;sound("reveal");document.querySelector("#animalJoke").textContent=a.joke;animalSound(index);
- answer.classList.add("show");hint.textContent="HAHA! SE HVAD DU ER BLEVET! 🤣";phase="result";
+ document.querySelector("#spellRow").innerHTML="";document.querySelector("#speechBubble").textContent="HEJ! JEG ER EN "+a.name;
+ answer.classList.add("show");hint.textContent="HAHA! SE HVAD DU ER BLEVET! 🤣";phase="result";spellAnimalName(a.name);
 }
 document.querySelectorAll(".flap").forEach((b,i)=>b.addEventListener("click",async()=>{
  if(phase!=="color"||opening)return;
@@ -193,7 +220,7 @@ choices.forEach((b,i)=>b.addEventListener("click",async()=>{
   phase="revealing";selectedAnimal=nextAnimal();sound("pop");origami.classList.remove("picking","open-x","open-y");origami.classList.add(i%2===0?"open-x":"open-y");await wait(450);showResult(selectedAnimal);
  }
 }));
-function reset(){phase="color";count=0;opening=false;answer.classList.remove("show");learning.classList.remove("show");face.classList.remove("talking");origami.classList.remove("picking","open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"])}
+function reset(){phase="color";count=0;opening=false;answer.classList.remove("show");document.querySelector("#spellRow").innerHTML="";document.querySelector("#speechBubble").textContent="HEJ! HVEM ER DU?";learning.classList.remove("show");face.classList.remove("talking");origami.classList.remove("picking","open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"])}
 document.querySelector("#again").addEventListener("click",reset);
 document.querySelector("#hear").addEventListener("click",()=>animalSound(selectedAnimal));
 </script>
