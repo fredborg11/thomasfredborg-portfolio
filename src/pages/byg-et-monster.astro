@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff0a8">
+<meta name="description" content="Byg dit eget fjollede monster! Vælg øjne, mund, horn og farver i dette gratis børnespil.">
+<title>BYG ET MONSTER! 👾</title>
+<style>
+:root{--ink:#30204c;--pink:#ff77a8;--yellow:#ffe45c;--blue:#70d5ff;--green:#8ce6a0;--purple:#b99aff}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif;color:var(--ink)}
+body{min-height:100vh;background:#fff0a8;background-image:radial-gradient(#fff 2px,transparent 2.5px);background-size:27px 27px;padding:20px 12px 40px}
+button,input{font:inherit}button{cursor:pointer}
+.app{width:min(100%,920px);margin:auto}
+header{text-align:center;margin:8px 0 20px}
+h1{font-size:clamp(38px,8vw,68px);line-height:.95;letter-spacing:-.07em;margin:0;color:#ff4f91;text-shadow:3px 4px white,6px 7px var(--ink)}
+.subtitle{font-weight:900;margin:13px 0 0;font-size:clamp(14px,3vw,18px)}
+.layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+.panel{background:#fff;border:5px solid white;border-radius:26px;box-shadow:0 7px 0 #30204c22;padding:16px}
+.preview-panel{background:#e8ddff;text-align:center;position:sticky;top:12px}
+.preview-title{font-size:14px;font-weight:1000;letter-spacing:.08em;margin:0 0 8px}
+.monster-stage{height:340px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;border-radius:20px;background:radial-gradient(circle at 50% 45%,#fff 0 25%,#f8f2ff 26% 55%,#e8ddff 56%)}
+.monster{position:relative;width:210px;height:235px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 10px 0 #30204c22);transition:transform .25s}
+.monster.bounce{animation:bounce .5s ease}
+.body{position:absolute;width:170px;height:165px;left:20px;top:40px;border:6px solid var(--ink);border-radius:48% 48% 42% 42%;background:#8ce6a0;z-index:2;box-shadow:inset -12px -12px #0000000c}
+.eyes{position:absolute;z-index:4;top:91px;left:50%;transform:translateX(-50%);display:flex;gap:15px;align-items:center}
+.eye{width:43px;height:51px;background:white;border:5px solid var(--ink);border-radius:50%;position:relative}
+.eye:after{content:"";position:absolute;width:15px;height:19px;border-radius:50%;background:var(--ink);left:13px;top:15px;box-shadow:4px -5px 0 -2px white}
+.eye.one{width:54px;height:62px}.eye.one:after{left:18px;top:19px}
+.eye.three{width:33px;height:39px}.eye.three:after{width:11px;height:14px;left:9px;top:11px}
+.mouth{position:absolute;z-index:5;left:50%;top:157px;transform:translateX(-50%);width:58px;height:27px;border:5px solid var(--ink);border-top:0;border-radius:0 0 50% 50%;background:#ff8cae}
+.mouth.grin{height:35px;width:75px;border-radius:10px 10px 45% 45%;border-top:5px solid var(--ink);background:repeating-linear-gradient(90deg,#fff 0 10px,#ff8cae 10px 12px)}
+.mouth.ooh{width:27px;height:35px;border:5px solid var(--ink);border-radius:50%;background:#ff8cae}
+.mouth.tongue:after{content:"";position:absolute;width:20px;height:20px;background:#ff4f91;border:3px solid var(--ink);border-radius:0 0 50% 50%;left:13px;bottom:-17px}
+.horns{position:absolute;z-index:1;top:19px;left:50%;transform:translateX(-50%);width:145px;display:flex;justify-content:space-between;font-size:48px;line-height:1}
+.horns span{display:block;transform:rotate(-18deg)}
+.horns span:last-child{transform:rotate(18deg) scaleX(-1)}
+.arms{position:absolute;z-index:1;top:130px;left:0;width:210px;display:flex;justify-content:space-between;font-size:48px}
+.arms span:first-child{transform:rotate(-35deg)}.arms span:last-child{transform:scaleX(-1) rotate(-35deg)}
+.legs{position:absolute;z-index:1;bottom:0;left:45px;width:120px;display:flex;justify-content:space-between;font-size:42px}
+.name{width:min(100%,250px);border:3px solid var(--ink);border-radius:14px;padding:10px 12px;text-align:center;font-weight:1000;font-size:18px;background:white;margin:10px auto}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.action{border:3px solid var(--ink);border-radius:999px;padding:10px 15px;font-size:13px;font-weight:1000;background:var(--yellow);box-shadow:0 4px 0 var(--ink)}
+.action.secondary{background:#70d5ff}.action.pink{background:#ffb0ca}.action:active,.part:active{transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.controls{display:grid;gap:12px}
+.section{border:3px solid #e8ddff;border-radius:17px;padding:10px 11px}
+.section h2{font-size:14px;margin:0 0 8px;letter-spacing:.04em}
+.parts{display:flex;flex-wrap:wrap;gap:7px}
+.part{min-width:48px;min-height:45px;border:3px solid var(--ink);border-radius:12px;background:#fff;padding:6px 10px;font-size:22px;box-shadow:0 3px 0 var(--ink);transition:transform .1s,background .1s}
+.part[aria-pressed=true]{background:var(--yellow);outline:3px solid #ff77a8;outline-offset:1px}
+.colors .part{width:43px;height:40px;min-width:0;padding:0;border-radius:50%}
+.challenge{margin-top:14px;background:#fff7d6;border:3px solid var(--yellow);border-radius:17px;padding:12px}
+.challenge h2{font-size:15px;margin:0 0 5px}
+.challenge p{font-size:13px;font-weight:900;margin:0 0 9px;line-height:1.35}
+.challenge-result{font-size:12px;font-weight:1000;min-height:18px;margin-top:8px}
+.saved{margin-top:13px;font-size:12px;font-weight:900;line-height:1.4}
+.saved-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.saved-chip{border:2px solid var(--ink);border-radius:999px;background:white;padding:5px 9px;font-size:11px;font-weight:1000}
+.back{display:inline-block;margin-top:20px;color:var(--ink);font-weight:1000;text-decoration:none}
+.back:hover{text-decoration:underline}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-15px) rotate(-5deg)}70%{transform:translateY(2px) rotate(5deg)}}
+@media(max-width:700px){body{padding:10px 10px 30px}.layout{grid-template-columns:1fr}.preview-panel{position:static;order:0}.controls-panel{order:1}.monster-stage{height:290px}.panel{padding:12px}.section{padding:9px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="app">
+<header><h1>BYG ET MONSTER! 👾</h1><p class="subtitle">Vælg, byt rundt og byg det skøreste monster!</p></header>
+<div class="layout">
+<section class="panel preview-panel" aria-label="Dit monster">
+<p class="preview-title">DIT HELT EGET MONSTER</p>
+<div class="monster-stage">
+<div class="monster" id="monster">
+<div class="horns" id="horns"><span>🔺</span><span>🔺</span></div>
+<div class="arms" id="arms"><span>💪</span><span>💪</span></div>
+<div class="body" id="body"></div>
+<div class="eyes" id="eyes"><span class="eye"></span><span class="eye"></span></div>
+<div class="mouth" id="mouth"></div>
+<div class="legs" id="legs"><span>🦶</span><span>🦶</span></div>
+</div></div>
+<input class="name" id="monsterName" maxlength="18" value="BØRGE BØVS" aria-label="Giv dit monster et navn">
+<div class="actions">
+<button class="action" id="random">🎲 OVER RASK MIG!</button>
+<button class="action secondary" id="sound">🔊 MONSTERLYD</button>
+<button class="action pink" id="save">⭐ GEM MONSTER</button>
+</div>
+<div class="saved" id="savedMessage" aria-live="polite">Dine gemte monstre bliver på denne enhed.</div>
+<div class="saved-list" id="savedList"></div>
+</section>
+<section class="panel controls-panel">
+<div class="controls">
+<div class="section"><h2>1. VÆLG KROP</h2><div class="parts" id="bodies">
+<button class="part" data-value="#8ce6a0" aria-label="Grøn krop" aria-pressed="true">🟢</button>
+<button class="part" data-value="#ff77a8" aria-label="Lyserød krop" aria-pressed="false">🩷</button>
+<button class="part" data-value="#70d5ff" aria-label="Blå krop" aria-pressed="false">🔵</button>
+<button class="part" data-value="#ffe45c" aria-label="Gul krop" aria-pressed="false">🟡</button>
+<button class="part" data-value="#b99aff" aria-label="Lilla krop" aria-pressed="false">🟣</button>
+<button class="part" data-value="#ffad70" aria-label="Orange krop" aria-pressed="false">🟠</button>
+</div></div>
+<div class="section"><h2>2. VÆLG ØJNE</h2><div class="parts" id="eyeChoices">
+<button class="part" data-value="two" aria-pressed="true">👀</button><button class="part" data-value="one" aria-pressed="false">👁️</button><button class="part" data-value="three" aria-pressed="false">👀👁️</button>
+</div></div>
+<div class="section"><h2>3. VÆLG MUND</h2><div class="parts" id="mouthChoices">
+<button class="part" data-value="smile" aria-pressed="true">😊</button><button class="part" data-value="grin" aria-pressed="false">😁</button><button class="part" data-value="ooh" aria-pressed="false">😮</button><button class="part" data-value="tongue" aria-pressed="false">😛</button>
+</div></div>
+<div class="section"><h2>4. VÆLG HORN</h2><div class="parts" id="hornChoices">
+<button class="part" data-value="🔺" aria-pressed="true">🔺</button><button class="part" data-value="⭐" aria-pressed="false">⭐</button><button class="part" data-value="🌸" aria-pressed="false">🌸</button><button class="part" data-value="" aria-pressed="false">🚫</button>
+</div></div>
+<div class="section"><h2>5. VÆLG ARME OG BEN</h2><div class="parts" id="limbChoices">
+<button class="part" data-value="💪" aria-pressed="true">💪</button><button class="part" data-value="🦖" aria-pressed="false">🦖</button><button class="part" data-value="🦶" aria-pressed="false">🦶</button><button class="part" data-value="🪽" aria-pressed="false">🪽</button>
+</div></div>
+</div>
+<div class="challenge"><h2>🎯 KAN DU KLARE UDFORDRINGEN?</h2><p id="challengeText">Lav et blåt monster med ét øje og en stor mund!</p><div class="actions"><button class="action secondary" id="check">TJEK MIT MONSTER!</button><button class="action" id="newChallenge">NY OPGAVE</button></div><div class="challenge-result" id="challengeResult" aria-live="polite"></div></div>
+</section>
+</div>
+<div style="text-align:center"><a class="back" href="/nip-napper/">← GÅ TIL NIP NAPPER</a></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const state={color:"#8ce6a0",eyes:"two",mouth:"smile",horn:"🔺",limb:"💪"};
+const monster=$("#monster");
+function choose(group,key,value,button){
+ state[key]=value;
+ group.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+ render();pop();
+}
+function render(){
+ $("#body").style.background=state.color;
+ $("#eyes").innerHTML=state.eyes==="one"?'<span class="eye one"></span>':state.eyes==="three"?'<span class="eye three"></span><span class="eye"></span><span class="eye three"></span>':'<span class="eye"></span><span class="eye"></span>';
+ $("#mouth").className="mouth "+state.mouth;
+ $("#horns").innerHTML="<span>"+(state.horn||"")+"</span><span>"+(state.horn||"")+"</span>";
+ $("#horns").style.opacity=state.horn?"1":"0";
+ $("#arms").innerHTML="<span>"+state.limb+"</span><span>"+state.limb+"</span>";
+ $("#legs").innerHTML="<span>"+(state.limb==="🪽"?"🦶":state.limb)+"</span><span>"+(state.limb==="🪽"?"🦶":state.limb)+"</span>";
+}
+function pop(){monster.classList.remove("bounce");void monster.offsetWidth;monster.classList.add("bounce")}
+function bindGroup(id,key,attr){const group=$("#"+id);group.addEventListener("click",e=>{const b=e.target.closest("button[data-value]");if(!b)return;choose(group,key,b.dataset.value,b)})}
+bindGroup("bodies","color");bindGroup("eyeChoices","eyes");bindGroup("mouthChoices","mouth");bindGroup("hornChoices","horn");bindGroup("limbChoices","limb");
+const colorNames={"#8ce6a0":"grønt","#ff77a8":"lyserødt","#70d5ff":"blåt","#ffe45c":"gult","#b99aff":"lilla","#ffad70":"orange"};
+const challenges=[
+ {text:"Lav et blåt monster med ét øje og en stor mund!",test:()=>state.color==="#70d5ff"&&state.eyes==="one"&&state.mouth==="grin"},
+ {text:"Lav et lyserødt monster med tre øjne og blomster på hovedet!",test:()=>state.color==="#ff77a8"&&state.eyes==="three"&&state.horn==="🌸"},
+ {text:"Lav et gult monster med en overrasket mund og stjernehorn!",test:()=>state.color==="#ffe45c"&&state.mouth==="ooh"&&state.horn==="⭐"},
+ {text:"Lav et lilla monster med ét øje og uden horn!",test:()=>state.color==="#b99aff"&&state.eyes==="one"&&state.horn===""}
+];
+let challengeIndex=0;
+function newChallenge(){challengeIndex=(challengeIndex+1)%challenges.length;$("#challengeText").textContent=challenges[challengeIndex].text;$("#challengeResult").textContent=""}
+$("#newChallenge").addEventListener("click",()=>{newChallenge();beep(540)});
+$("#check").addEventListener("click",()=>{const ok=challenges[challengeIndex].test();$("#challengeResult").textContent=ok?"JA! DU KLAREDE DEN! ⭐ MONSTER-MESTER!":"NÆSTEN! PRØV AT ÆNDRE LIDT PÅ DIT MONSTER.";beep(ok?780:260);if(ok)pop()});
+function randomize(){
+ const pick=a=>a[Math.floor(Math.random()*a.length)];
+ const values={color:pick(Object.keys(colorNames)),eyes:pick(["two","one","three"]),mouth:pick(["smile","grin","ooh","tongue"]),horn:pick(["🔺","⭐","🌸",""]),limb:pick(["💪","🦖","🦶","🪽"])};
+ Object.assign(state,values);
+ [["bodies","color"],["eyeChoices","eyes"],["mouthChoices","mouth"],["hornChoices","horn"],["limbChoices","limb"]].forEach(([id,key])=>$("#"+id).querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.value===state[key]))));
+ render();$("#monsterName").value=pick(["PRUTTE-PETER","FRØ-MADS","BØRGE BØVS","LILLE LASSE","FJOLLE-FRANS","SIR SNOT"]);pop();beep(680);
+}
+$("#random").addEventListener("click",randomize);
+let audio;
+function beep(freq=420){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();const o=audio.createOscillator(),g=audio.createGain();o.type="triangle";o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(freq*1.35,audio.currentTime+.12);g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.12,audio.currentTime+.02);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.22);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.23)}catch(e){}}
+$("#sound").addEventListener("click",()=>{[260,390,520,310].forEach((f,i)=>setTimeout(()=>beep(f),i*150));if("speechSynthesis"in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance("Bøøøvs! Jeg er "+($("#monsterName").value||"et monster")+"!");u.lang="da-DK";u.pitch=1.5;u.rate=.85;speechSynthesis.speak(u)}});
+function snapshot(){return {name:$("#monsterName").value||"Mit monster",...state}}
+function saved(){try{return JSON.parse(localStorage.getItem("monster-maker-saves")||"[]")}catch(e){return []}}
+function renderSaved(){const list=$("#savedList");list.innerHTML="";saved().forEach((m,i)=>{const b=document.createElement("button");b.className="saved-chip";b.textContent="👾 "+m.name;b.addEventListener("click",()=>{Object.assign(state,m);$("#monsterName").value=m.name;[["bodies","color"],["eyeChoices","eyes"],["mouthChoices","mouth"],["hornChoices","horn"],["limbChoices","limb"]].forEach(([id,key])=>$("#"+id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",String(x.dataset.value===state[key]))));render();$("#savedMessage").textContent="Dit monster er tilbage!";pop()});list.appendChild(b)})}
+$("#save").addEventListener("click",()=>{const all=saved();const m=snapshot();all.unshift(m);localStorage.setItem("monster-maker-saves",JSON.stringify(all.slice(0,8)));$("#savedMessage").textContent="⭐ "+m.name+" er gemt på denne enhed!";renderSaved();beep(820)});
+render();renderSaved();
+</script>
+</body></html>
