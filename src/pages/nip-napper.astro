@@ -32,6 +32,8 @@ button{font:inherit;cursor:pointer}.game{width:min(94vw,650px);padding:24px 12px
 .origami.open-x .choices,.origami.open-y .choices,.origami.picking .choices{z-index:2}
 .origami.open-x .flaps,.origami.open-y .flaps,.origami.picking .flaps{pointer-events:none}
 .origami.picking .flaps{opacity:0}
+.learning{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%) scale(.9);min-width:110px;padding:12px 18px;border:4px solid white;border-radius:18px;background:#30204c;color:#fff;font-size:clamp(25px,6vw,42px);font-weight:1000;letter-spacing:.08em;box-shadow:0 5px 0 #ff77a8;opacity:0;pointer-events:none;transition:opacity .15s,transform .15s}
+.learning.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .choice:disabled{opacity:.35;cursor:default}
 .answer{position:absolute;inset:8px;z-index:5;border:8px solid white;border-radius:22px;background:#fff7d6;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;opacity:0;transform:scale(.65) rotate(5deg);pointer-events:none;transition:opacity .25s,transform .35s;box-shadow:inset 0 0 0 5px var(--yellow)}
 .answer.show{opacity:1;transform:scale(1) rotate(0);pointer-events:auto}
@@ -57,7 +59,7 @@ button{font:inherit;cursor:pointer}.game{width:min(94vw,650px);padding:24px 12px
 <div class="choices" id="choices">
 <button class="choice" data-choice="0">1</button><button class="choice" data-choice="1">2</button><button class="choice" data-choice="2">3</button><button class="choice" data-choice="3">4</button>
 </div>
-<div class="flaps" id="flaps">
+<div class="learning" id="learning" aria-live="polite"></div>\n<div class="flaps" id="flaps">
 <button class="flap" data-color="pink" aria-label="Vælg pink">♥</button>
 <button class="flap" data-color="yellow" aria-label="Vælg gul">★</button>
 <button class="flap" data-color="blue" aria-label="Vælg blå">●</button>
@@ -81,13 +83,14 @@ const origami=document.querySelector("#origami"),stage=document.querySelector("#
 let phase="color",count=0,selectedAnimal=0,opening=false;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function openDirection(i){origami.classList.remove("open-x","open-y");origami.classList.add(i%2===0?"open-x":"open-y")}
-async function countOpen(times){
- if(opening)return;opening=true;
- for(let i=0;i<times;i++){
-  openDirection(i);stage.classList.remove("counting");void stage.offsetWidth;stage.classList.add("counting");await wait(430);
-  origami.classList.remove("open-x","open-y");await wait(210);
+async function countOpen(sequence){
+ if(opening)return;opening=true;learning.classList.add("show");
+ for(let i=0;i<sequence.length;i++){
+  learning.textContent=sequence[i]+"...";
+  openDirection(i);stage.classList.remove("counting");void stage.offsetWidth;stage.classList.add("counting");
+  await wait(430);origami.classList.remove("open-x","open-y");await wait(210);
  }
- opening=false;
+ learning.classList.remove("show");opening=false;
 }
 function showChoices(labels){
  choices.forEach((b,i)=>{b.textContent=labels[i];b.disabled=false});
@@ -98,20 +101,20 @@ function showResult(index){
 }
 document.querySelectorAll(".flap").forEach((b,i)=>b.addEventListener("click",async()=>{
  if(phase!=="color"||opening)return;
- phase="counting-color";const letters={pink:"PINK",yellow:"GUL",blue:"BLÅ",green:"GRØN"}[b.dataset.color];hint.textContent="NIP NAP NIP NAP… "+letters+"!";await countOpen(letters.length);
+ phase="counting-color";const word={pink:"PINK",yellow:"GUL",blue:"BLÅ",green:"GRØN"}[b.dataset.color];hint.textContent="NU STAVER VI FARVEN!";await countOpen([...word]);
  phase="number";origami.classList.add("picking");hint.textContent="VÆLG ET TAL! SÅ NAPPER VI VIDERE!";showChoices(["1","2","3","4"]);
 }));
 choices.forEach((b,i)=>b.addEventListener("click",async()=>{
  if(opening||!(phase==="number"||phase==="animal"))return;
  const value=Number(b.textContent);
  if(phase==="number"){
-  phase="counting-number";hint.textContent="NIP NAP NIP NAP… "+value+" GANGE!";await countOpen(value);
+  phase="counting-number";hint.textContent="NU TÆLLER VI SAMMEN!";await countOpen(Array.from({length:value},(_,n)=>String(n+1)));
   phase="animal";hint.textContent="VÆLG EN FLAP – HVAD GEMMER SIG DERINDE?";showChoices(["5","6","7","8"]);
  }else{
-  phase="revealing";selectedAnimal=(value-1)%8;origami.classList.remove("picking","open-x","open-y");origami.classList.add(i%2===0?"open-x":"open-y");await wait(450);showResult(selectedAnimal);
+  phase="revealing";selectedAnimal=nextAnimal();origami.classList.remove("picking","open-x","open-y");origami.classList.add(i%2===0?"open-x":"open-y");await wait(450);showResult(selectedAnimal);
  }
 }));
-function reset(){phase="color";count=0;opening=false;answer.classList.remove("show");origami.classList.remove("picking","open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"])}
+function reset(){phase="color";count=0;opening=false;answer.classList.remove("show");learning.classList.remove("show");origami.classList.remove("picking","open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"])}
 document.querySelector("#again").addEventListener("click",reset);
 </script>
 </body></html>
