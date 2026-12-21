@@ -78,6 +78,18 @@ button{font:inherit;cursor:pointer}.game{width:min(94vw,650px);padding:24px 12px
 .again{margin-top:17px;border:0;border-radius:999px;background:var(--ink);color:#fff;padding:12px 22px;font-size:14px;font-weight:1000;box-shadow:0 5px 0 var(--pink)}
 .again:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pink)}
 .paper-shadow{position:absolute;inset:0;pointer-events:none;border-radius:20px}
+.progress{display:flex;justify-content:center;gap:18px;margin:-10px 0 18px;font-size:14px;font-weight:1000;color:#6b4c91}
+.quiz{width:min(100%,330px);margin:12px auto 0;padding:12px;border:3px solid #30204c;border-radius:16px;background:#fff;box-shadow:0 4px 0 #70d5ff}
+.quiz-category{font-size:10px;font-weight:1000;letter-spacing:.1em;color:#8b65b5;text-transform:uppercase}
+.quiz-question{font-size:clamp(14px,3.4vw,17px);font-weight:1000;line-height:1.25;margin:5px 0 10px}
+.quiz-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.quiz-option{border:2px solid #30204c;border-radius:10px;background:#e8ddff;color:#30204c;padding:9px 5px;font-size:13px;font-weight:1000;min-height:42px}
+.quiz-option:disabled{opacity:.55}
+.quiz-option.correct{background:#a7efa9;opacity:1}
+.quiz-option.wrong{background:#ffc1d6;opacity:1}
+.quiz-feedback{min-height:34px;margin:9px 0 0;font-size:12px;font-weight:1000;line-height:1.3}
+.speak-name{border:2px solid #30204c;border-radius:999px;background:#70d5ff;color:#30204c;padding:8px 13px;font-size:12px;font-weight:1000;margin-top:8px}
+.answer-actions{margin-top:12px}
 @keyframes bounce{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-9px) rotate(-2deg)}70%{transform:translateY(2px) rotate(2deg)}}
 .stage.counting{animation:bounce .32s ease}
 @media(max-width:440px){.game{padding-top:12px}.stage{width:min(90vw,390px)}.base{border-width:6px}.choices{inset:6px;gap:5px}.choice{border-radius:10px}}
@@ -87,7 +99,7 @@ button{font:inherit;cursor:pointer}.game{width:min(94vw,650px);padding:24px 12px
 <body>
 <main class="game">
 <h1 class="title">NIP NAPPER! 🤪</h1>
-<p class="hint" id="hint" aria-live="polite">VÆLG EN FARVE! HOPLA-BANAN! 🍌</p>
+<p class="hint" id="hint" aria-live="polite">VÆLG EN FARVE! HOPLA-BANAN! 🍌</p><div class="progress" aria-live="polite"><span id="stars">⭐ 0 stjerner</span><span id="round">Runde 1</span></div>
 <div class="stage" id="stage">
 <div class="origami" id="origami">
 <div class="base"></div>
@@ -102,7 +114,7 @@ button{font:inherit;cursor:pointer}.game{width:min(94vw,650px);padding:24px 12px
 <button class="flap" data-color="blue" aria-label="Vælg blå">●</button>
 <button class="flap" data-color="green" aria-label="Vælg grøn">◆</button>
 </div>
-<section class="answer" id="answer" aria-live="polite"><div class="animal" id="animal">🦆</div><div class="animal-name" id="animalName">NÆBDYR!</div><div class="speech-bubble" id="speechBubble">HEJ! HVEM ER DU?</div><div class="spell-row" id="spellRow" aria-label="Stav dyrets navn"></div><p class="animal-sound" id="animalSound"></p><p class="animal-joke" id="animalJoke"></p><div class="answer-actions"><button class="hear" id="hear">HØR DYRET! 🔊</button><button class="again" id="again">IGEN, IGEN! 🎉</button></div></section>
+<section class="answer" id="answer" aria-live="polite"><div class="animal" id="animal">🦆</div><div class="animal-name" id="animalName">NÆBDYR!</div><div class="speech-bubble" id="speechBubble">HEJ! HVEM ER DU?</div><div class="spell-row" id="spellRow" aria-label="Stav dyrets navn"></div><p class="animal-sound" id="animalSound"></p><p class="animal-joke" id="animalJoke"></p><button class="speak-name" id="speakName">HØR NAVNET 🔊</button><section class="quiz" id="quiz" aria-label="Læringsopgave"><div class="quiz-category" id="quizCategory">LILLE UDFORDRING</div><p class="quiz-question" id="quizQuestion"></p><div class="quiz-options" id="quizOptions"></div><p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p></section><div class="answer-actions"><button class="hear" id="hear">HØR DYRET! 🔊</button><button class="again" id="again">IGEN, IGEN! 🎉</button></div></section>
 </div></div>
 </main>
 <script>
@@ -117,7 +129,7 @@ const animals=[
 {emoji:"🐙",name:"BLÆKSPRUTTE!",joke:"Du har otte arme, men kan stadig ikke finde dine sokker. Du er havets mest klistrede spaghetti. SPLAT!"}
 ];
 const origami=document.querySelector("#origami"),stage=document.querySelector("#stage"),hint=document.querySelector("#hint"),answer=document.querySelector("#answer"),choices=[...document.querySelectorAll(".choice")];
-let phase="color",count=0,selectedAnimal=0,opening=false,lastAnimal=-1;
+let phase="color",count=0,selectedAnimal=0,opening=false,lastAnimal=-1,stars=0,round=1,answered=false;
 let animalDeck=[];
 function shuffleAnimals(){
  const deck=animals.map((_,i)=>i);
@@ -201,10 +213,45 @@ async function spellAnimalName(name){
  tiles.forEach(t=>t.classList.remove("active"));
  bubble.textContent="SÅDAN! DU KAN STAVE MIT NAVN!";
 }
+const challenges=[
+ {type:"SPROG",q:"Hvilket bogstav starter NÆBDYR med?",o:["N","M","S","T"],a:0,why:"N er det første bogstav i næbdyr."},
+ {type:"TAL",q:"Hvor mange ben har en giraf?",o:["2","4","6","8"],a:1,why:"En giraf har fire ben. Lad os tælle: 1, 2, 3, 4!"},
+ {type:"VIDEN",q:"Hvor bor pingviner typisk?",o:["I ørkenen","Ved kolde kyster","I trætoppene","I en hule"],a:1,why:"Mange pingviner lever ved kolde kyster og i havet."},
+ {type:"SPROG",q:"Hvilket ord rimer på DOVENDYR?",o:["Dyr","Hus","Bil","Sol"],a:0,why:"Dovendyr og dyr rimer – de slutter begge på 'dyr'."},
+ {type:"TAL",q:"Hvor mange ben står en flamingo ofte på?",o:["1","2","3","4"],a:0,why:"Flamingoer står tit på ét ben. Prøv selv at balancere!"},
+ {type:"VIDEN",q:"Hvad siger en frø?",o:["VOV","RIBBIT","MÆH","MUH"],a:1,why:"Frøer kvækker. På dansk siger vi ofte kvæk eller ribbit."},
+ {type:"SPROG",q:"Hvilken lyd starter PINDSVIN med?",o:["P","B","F","K"],a:0,why:"P er det første bogstav i pindsvin."},
+ {type:"VIDEN",q:"Hvor mange arme har en blæksprutte?",o:["4","6","8","10"],a:2,why:"En blæksprutte har otte arme – lad os tælle dem!"}
+];
+function renderChallenge(index){
+ const q=challenges[index];answered=false;
+ document.querySelector("#quizCategory").textContent=q.type+"-OPGAVE";
+ document.querySelector("#quizQuestion").textContent=q.q;
+ document.querySelector("#quizFeedback").textContent="Vælg det svar, du tror er rigtigt!";
+ const box=document.querySelector("#quizOptions");box.innerHTML="";
+ q.o.forEach((option,i)=>{const b=document.createElement("button");b.className="quiz-option";b.textContent=option;b.addEventListener("click",()=>answerChallenge(i));box.appendChild(b)});
+}
+function answerChallenge(choice){
+ if(answered)return;answered=true;
+ const q=challenges[selectedAnimal],buttons=[...document.querySelectorAll(".quiz-option")],feedback=document.querySelector("#quizFeedback");
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.a)b.classList.add("correct");else if(i===choice)b.classList.add("wrong")});
+ if(choice===q.a){stars++;feedback.textContent="JA! DET ER RIGTIGT! ⭐ "+q.why;sound("reveal")}
+ else{feedback.textContent="GODT FORSØGT! "+q.why;sound("boing")}
+ updateProgress();
+}
+function updateProgress(){
+ document.querySelector("#stars").textContent="⭐ "+stars+" "+(stars===1?"stjerne":"stjerner");
+ document.querySelector("#round").textContent="Runde "+round;
+}
+function speak(text){
+ if(!("speechSynthesis" in window))return;
+ window.speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(text);utterance.lang="da-DK";utterance.rate=.82;utterance.pitch=1.12;window.speechSynthesis.speak(utterance);
+}
 function showResult(index){
  const a=animals[index],animalEl=document.querySelector("#animal");animalEl.className="animal "+(["platypus","giraffe","penguin","sloth","flamingo","frog","hedgehog","octopus"][index]);animalEl.textContent=a.emoji;document.querySelector("#animalName").textContent="DU ER EN "+a.name;sound("reveal");document.querySelector("#animalJoke").textContent=a.joke;animalSound(index);
  document.querySelector("#spellRow").innerHTML="";document.querySelector("#speechBubble").textContent="HEJ! JEG ER EN "+a.name;
- answer.classList.add("show");hint.textContent="HAHA! SE HVAD DU ER BLEVET! 🤣";phase="result";spellAnimalName(a.name);
+ answer.classList.add("show");hint.textContent="NU SKAL VI LÆRE NOGET OM "+a.name;phase="result";spellAnimalName(a.name);renderChallenge(index);speak("Hej! Jeg er en "+a.name.replace("!",""));
 }
 document.querySelectorAll(".flap").forEach((b,i)=>b.addEventListener("click",async()=>{
  if(phase!=="color"||opening)return;
@@ -221,8 +268,10 @@ choices.forEach((b,i)=>b.addEventListener("click",async()=>{
   phase="revealing";selectedAnimal=nextAnimal();sound("pop");origami.classList.remove("picking","open-x","open-y");origami.classList.add(i%2===0?"open-x":"open-y");await wait(450);showResult(selectedAnimal);
  }
 }));
-function reset(){phase="color";count=0;opening=false;answer.classList.remove("show");document.querySelector("#spellRow").innerHTML="";document.querySelector("#speechBubble").textContent="HEJ! HVEM ER DU?";learning.classList.remove("show");face.classList.remove("talking");origami.classList.remove("picking","open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"])}
+function reset(){phase="color";count=0;opening=false;round++;answer.classList.remove("show");if("speechSynthesis" in window)window.speechSynthesis.cancel();document.querySelector("#spellRow").innerHTML="";document.querySelector("#speechBubble").textContent="HEJ! HVEM ER DU?";learning.classList.remove("show");face.classList.remove("talking");origami.classList.remove("picking","open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"]);updateProgress()}
 document.querySelector("#again").addEventListener("click",reset);
 document.querySelector("#hear").addEventListener("click",()=>animalSound(selectedAnimal));
+document.querySelector("#speakName").addEventListener("click",()=>speak(animals[selectedAnimal].name.replace("!","")));
+updateProgress();
 </script>
 </body></html>
