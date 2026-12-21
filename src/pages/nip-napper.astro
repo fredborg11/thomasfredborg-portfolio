@@ -1,156 +1,23 @@
 <!doctype html>
-<html lang="da">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f1e8">
-  <meta name="description" content="Lav din egen nip napper, leg med den digitalt, og print den ud.">
-  <title>Nip napper — fold, vælg og se hvad der gemmer sig</title>
-  <style>
-    :root{--ink:#20251f;--paper:#f5f1e8;--muted:#77786e;--line:#d8d2c5;--pink:#ff8ca8;--yellow:#ffd65a;--blue:#8fc9ef;--green:#9bc99d}
-    *{box-sizing:border-box}html{background:var(--paper);color:var(--ink);font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
-    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 8%,#fff9 0,transparent 34%),var(--paper)}
-    button,input{font:inherit}button{cursor:pointer}
-    .page{width:min(1120px,calc(100% - 40px));margin:auto;padding:30px 0 70px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid var(--line);padding-bottom:18px}
-    .brand{font-weight:900;letter-spacing:-.05em;font-size:19px}.brand span{color:#e36c83}
-    .top-note{font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
-    .hero{text-align:center;padding:56px 0 32px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--muted);font-weight:800}
-    h1{font-size:clamp(42px,8vw,82px);letter-spacing:-.075em;line-height:.92;margin:16px 0 14px;font-weight:950}
-    h1 span{font-family:Georgia,serif;font-style:italic;font-weight:400;color:#e36c83;letter-spacing:-.06em}
-    .intro{max-width:530px;margin:auto;color:#66685f;line-height:1.6;font-size:15px}
-    .workspace{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(280px,.8fr);gap:36px;align-items:center;margin-top:24px}
-    .stage{background:#e9e3d7;border:1px solid #ded7c9;border-radius:28px;padding:28px;min-height:520px;display:grid;place-items:center;position:relative;overflow:hidden}
-    .stage:before,.stage:after{content:"";position:absolute;width:170px;height:170px;border:1px solid #d5cdbf;border-radius:50%;pointer-events:none}
-    .stage:before{top:-85px;left:-85px}.stage:after{bottom:-100px;right:-70px}
-    .paper{width:min(100%,410px);aspect-ratio:1;position:relative;filter:drop-shadow(0 18px 15px #38301d26);transition:transform .35s}
-    .paper.open{transform:scale(.97)}
-    .flaps{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/1fr 1fr;transition:opacity .25s,transform .4s;z-index:2}
-    .flap{border:0;position:relative;display:grid;place-items:center;font-size:clamp(28px,5vw,46px);font-weight:950;color:#26302a;transition:transform .35s,filter .2s;isolation:isolate}
-    .flap:focus-visible,.choice:focus-visible,.action:focus-visible{outline:3px solid #252b25;outline-offset:4px}
-    .flap:nth-child(1){background:var(--pink);clip-path:polygon(0 0,100% 0,50% 100%,0 100%);padding:0 20% 20% 0}
-    .flap:nth-child(2){background:var(--yellow);clip-path:polygon(0 0,100% 0,100% 100%,50% 100%);padding:0 0 20% 20%}
-    .flap:nth-child(3){background:var(--blue);clip-path:polygon(0 0,50% 0,100% 100%,0 100%);padding:20% 20% 0 0}
-    .flap:nth-child(4){background:var(--green);clip-path:polygon(50% 0,100% 0,100% 100%,0 100%);padding:20% 0 0 20%}
-    .flap:hover{filter:brightness(1.05)}
-    .paper.open .flaps{opacity:0;pointer-events:none;transform:scale(.75)}
-    .inside{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/1fr 1fr;gap:5px;padding:8px;background:#fff8e9;border-radius:4px;opacity:0;transform:scale(.78);transition:opacity .25s,transform .4s}
-    .paper.open .inside{opacity:1;transform:scale(1)}
-    .choice{border:0;border-radius:8px;background:#fff;color:#2a3029;padding:10px 6px;font-size:clamp(12px,2vw,18px);font-weight:850;box-shadow:inset 0 0 0 1px #e9e1d1;line-height:1.2;overflow-wrap:anywhere}
-    .choice:nth-child(3n+1){background:#fce0e6}.choice:nth-child(3n+2){background:#fff0bf}.choice:nth-child(3n){background:#dceef8}
-    .choice:disabled{opacity:.42;cursor:default}
-    .center-mark{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:74px;height:74px;border-radius:50%;background:#fffaf0;border:5px solid #fff;display:grid;place-items:center;font-size:22px;font-weight:950;box-shadow:0 4px 12px #29251b20;pointer-events:none;transition:opacity .2s}
-    .paper.open .center-mark{opacity:0}
-    .stage-caption{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#77766d;font-size:11px;letter-spacing:.06em}
-    .panel{padding:10px 0}.step{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:900;color:#77786e}
-    .step b{width:26px;height:26px;border-radius:50%;background:var(--ink);color:white;display:grid;place-items:center;font-size:12px}
-    h2{font-size:26px;letter-spacing:-.05em;margin:0 0 9px}.help{font-size:13px;line-height:1.55;color:#77786e;margin:0 0 18px}
-    .color-list{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:26px}
-    .color-pick{border:1px solid #d8d2c5;background:#fffaf1;border-radius:13px;padding:10px 4px;font-size:12px;font-weight:800;display:grid;gap:7px;justify-items:center}
-    .color-pick i{width:30px;height:30px;border-radius:50%;display:block;border:2px solid #ffffffaa}
-    .color-pick[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
-    .number-list{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:25px}
-    .number-pick{border:1px solid var(--line);background:#fffaf1;border-radius:10px;padding:12px 4px;font-weight:900;font-size:16px}
-    .number-pick[aria-pressed=true]{background:var(--ink);color:#fff}
-    .result{min-height:76px;background:#fffaf1;border:1px dashed #c9c1b2;border-radius:15px;padding:15px;margin:0 0 16px}
-    .result small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.14em;margin-bottom:6px}
-    .result strong{font-size:18px;letter-spacing:-.03em}
-    .actions{display:flex;gap:9px;flex-wrap:wrap}
-    .action{border:0;border-radius:999px;background:var(--ink);color:white;padding:13px 18px;font-size:12px;font-weight:850;letter-spacing:.02em}
-    .action.secondary{background:transparent;color:var(--ink);border:1px solid var(--line)}
-    .action:disabled{opacity:.35;cursor:not-allowed}
-    .editor{margin-top:54px;background:#fffaf1;border:1px solid var(--line);border-radius:24px;padding:26px}
-    .editor-head{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:18px}.editor h2{font-size:24px}.editor-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-    .field label{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:800;margin-bottom:6px}
-    .field input{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;background:white;color:var(--ink);font-size:13px}
-    .editor-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;color:var(--muted);font-size:11px}
-    .tiny{font-size:11px;color:var(--muted);line-height:1.5}
-    footer{border-top:1px solid var(--line);margin-top:42px;padding-top:18px;display:flex;justify-content:space-between;gap:15px;color:var(--muted);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
-    @media(max-width:780px){.workspace{grid-template-columns:1fr;gap:24px}.stage{min-height:430px;padding:22px}.paper{width:min(100%,360px)}.panel{padding:8px 2px}.editor-grid{grid-template-columns:repeat(2,1fr)}}
-    @media(max-width:480px){.page{width:calc(100% - 28px);padding-top:18px}.hero{padding:42px 0 20px}.top-note{display:none}.stage{min-height:350px;padding:18px;border-radius:20px}.paper{width:min(100%,300px)}.editor{padding:19px}.editor-head{display:block}.editor-foot{align-items:flex-start;flex-direction:column}footer{font-size:9px}}
-    @media print{body{background:white}.page{width:100%;padding:0}.top-note,header,.hero,.workspace,.editor,footer{display:none!important}.print-sheet{display:block!important}}
-    .print-sheet{display:none}
-  </style>
-</head>
-<body>
-  <main class="page">
-    <header><div class="brand">NIP<span>·</span>NAPPER</div><div class="top-note">Fold · vælg · grin</div></header>
-    <section class="hero"><div class="eyebrow">Den digitale flip flapper</div><h1>Hvad gemmer<br>der sig <span>indeni?</span></h1><p class="intro">Vælg en farve, tæl dig frem, vælg et tal – og se hvilken lille besked nip napperen har til dig.</p></section>
-    <section class="workspace" aria-label="Nip napper spil">
-      <div class="stage">
-        <div class="paper" id="paper">
-          <div class="flaps" id="flaps">
-            <button class="flap" data-color="pink" aria-label="Vælg pink">♥</button>
-            <button class="flap" data-color="yellow" aria-label="Vælg gul">★</button>
-            <button class="flap" data-color="blue" aria-label="Vælg blå">●</button>
-            <button class="flap" data-color="green" aria-label="Vælg grøn">◆</button>
-          </div>
-          <div class="inside" id="inside"></div>
-          <div class="center-mark">N</div>
-        </div>
-        <div class="stage-caption" id="stageCaption">Vælg en af de fire farver</div>
-      </div>
-      <div class="panel">
-        <div class="step"><b>1</b> Vælg en farve</div><h2>Hvilken farve vælger du?</h2><p class="help">Tryk på en farve på nip napperen eller herunder.</p>
-        <div class="color-list">
-          <button class="color-pick" data-color="pink" aria-pressed="false"><i style="background:var(--pink)"></i>Pink</button>
-          <button class="color-pick" data-color="yellow" aria-pressed="false"><i style="background:var(--yellow)"></i>Gul</button>
-          <button class="color-pick" data-color="blue" aria-pressed="false"><i style="background:var(--blue)"></i>Blå</button>
-          <button class="color-pick" data-color="green" aria-pressed="false"><i style="background:var(--green)"></i>Grøn</button>
-        </div>
-        <div class="step"><b>2</b> Vælg et tal</div><h2 id="numberTitle">Hvilket tal vælger du?</h2><p class="help">Når du har valgt en farve, åbner nip napperen. Vælg derefter et af tallene.</p>
-        <div class="number-list" id="numberList">
-          <button class="number-pick" data-number="1" disabled>1</button><button class="number-pick" data-number="2" disabled>2</button><button class="number-pick" data-number="3" disabled>3</button><button class="number-pick" data-number="4" disabled>4</button>
-        </div>
-        <div class="result" aria-live="polite"><small>Din besked</small><strong id="resultText">Din besked venter her …</strong></div>
-        <div class="actions"><button class="action" id="reset">Start forfra</button><button class="action secondary" id="random">Overrask mig</button></div>
-      </div>
-    </section>
-    <section class="editor" id="customize">
-      <div class="editor-head"><div><div class="eyebrow">Gør den til din egen</div><h2>Skriv dine egne beskeder</h2><p class="help">Ret de otte felter her. De bliver gemt automatisk på denne enhed.</p></div><button class="action secondary" id="defaults">Gendan standard</button></div>
-      <div class="editor-grid" id="editorGrid"></div>
-      <div class="editor-foot"><span>Tip: Skriv små udfordringer, spørgsmål eller søde beskeder.</span><button class="action secondary" id="print">Print nip napper</button></div>
-    </section>
-    <footer><span>En lille leg fra gamle dage</span><span>NIP NAPPER · FLIP FLAPPER</span></footer>
-    <section class="print-sheet" id="printSheet"></section>
-  </main>
-  <script>
-    const defaults=["Giv en highfive til en ven!","Fortæl en dårlig joke.","Lav din bedste dans i 10 sekunder.","Sig noget pænt om personen til højre.","Hop på ét ben 5 gange.","Hvad er din største drøm?","Lav en sjov grimasse.","Du er dagens superstjerne!"];
-    const colors=["pink","yellow","blue","green"];
-    let messages=[...defaults], selectedColor=null, selectedNumber=null, opened=false;
-    const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-    const paper=$("#paper"), result=$("#resultText"), caption=$("#stageCaption"), inside=$("#inside");
-    function load(){try{const saved=JSON.parse(localStorage.getItem("nipnapper-messages"));if(Array.isArray(saved)&&saved.length===8)messages=saved}catch{}}
-    function save(){try{localStorage.setItem("nipnapper-messages",JSON.stringify(messages))}catch{}}
-    function renderEditor(){
-      $("#editorGrid").innerHTML=messages.map((m,i)=>'<div class="field"><label for="msg'+i+'">Felt '+(i+1)+'</label><input id="msg'+i+'" maxlength="90" value="'+escapeHtml(m)+'" /></div>').join("");
-      messages.forEach((_,i)=>$("#msg"+i).addEventListener("input",e=>{messages[i]=e.target.value;save();renderInside()}));
-    }
-    function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-    function renderInside(){inside.innerHTML=messages.map((m,i)=>'<button class="choice" data-choice="'+i+'">'+(i+1)+'. '+escapeHtml(m)+'</button>').join("");$$(".choice").forEach(b=>b.addEventListener("click",()=>chooseMessage(Number(b.dataset.choice))))}
-    function chooseColor(color){
-      selectedColor=color;selectedNumber=null;opened=true;paper.classList.add("open");
-      $$(".color-pick").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.color===color)));
-      $$(".number-pick").forEach(b=>{b.disabled=false;b.setAttribute("aria-pressed","false")});
-      caption.textContent="Vælg et tal på indersiden";$("#numberTitle").textContent="Vælg et af tallene";
-      result.textContent="Vælg et tal for at afsløre din besked …";
-      renderInside();
-    }
-    function chooseMessage(i){
-      if(!opened)return;selectedNumber=i+1;
-      $$(".number-pick").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.number)===selectedNumber)));
-      result.textContent=messages[i]||"Find selv på noget sjovt!";
-      caption.textContent="Din besked er afsløret!";
-      inside.querySelectorAll(".choice").forEach((b,j)=>b.disabled=j!==i);
-    }
-    function reset(){selectedColor=null;selectedNumber=null;opened=false;paper.classList.remove("open");$$(".color-pick").forEach(b=>b.setAttribute("aria-pressed","false"));$$(".number-pick").forEach(b=>{b.disabled=true;b.setAttribute("aria-pressed","false")});result.textContent="Din besked venter her …";caption.textContent="Vælg en af de fire farver";$("#numberTitle").textContent="Hvilket tal vælger du?";renderInside()}
-    $$(".color-pick,.flap").forEach(b=>b.addEventListener("click",()=>chooseColor(b.dataset.color)));
-    $$(".number-pick").forEach(b=>b.addEventListener("click",()=>{if(!opened)return;const n=Number(b.dataset.number);chooseMessage((n-1)%8)}));
-    $("#reset").addEventListener("click",reset);
-    $("#random").addEventListener("click",()=>{const c=colors[Math.floor(Math.random()*4)];chooseColor(c);setTimeout(()=>chooseMessage(Math.floor(Math.random()*8)),450)});
-    $("#defaults").addEventListener("click",()=>{messages=[...defaults];save();renderEditor();renderInside();reset()});
-    $("#print").addEventListener("click",()=>{const sheet=$("#printSheet");sheet.innerHTML='<h1>Min nip napper</h1><p>Klip langs kanten. Fold diagonalt begge veje, vend papiret, og fold hjørnerne ind mod midten.</p><div class="print-grid">'+messages.map((m,i)=>'<div><b>'+(i+1)+'</b><p>'+escapeHtml(m)+'</p></div>').join("")+'</div><p class="print-colors">Farver: pink · gul · blå · grøn</p>';window.print()});
-    load();renderEditor();renderInside();
-  </script>
-</body>
-</html>
+<html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#fff0a8"><meta name="description" content="En mega fjollet nip napper med skøre dyr!"><title>NIP NAPPER! 🤪</title>
+<style>
+:root{--ink:#30204c;--pink:#ff77a8;--yellow:#ffe45c;--blue:#70d5ff;--green:#8ce6a0}*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:"Arial Rounded MT Bold","Trebuchet MS",system-ui,sans-serif}body{min-height:100vh;display:grid;place-items:center;overflow-x:hidden;background:#fff0a8;background-image:radial-gradient(#fff 2px,transparent 2.5px);background-size:27px 27px;color:var(--ink)}button{font:inherit;cursor:pointer}.game{width:min(92vw,650px);padding:24px 12px 34px;text-align:center}.title{font-size:clamp(34px,8vw,64px);line-height:.95;font-weight:1000;letter-spacing:-.07em;margin:0 0 8px;color:#ff4f91;text-shadow:3px 4px 0 #fff,6px 7px 0 var(--ink)}.hint{font-size:clamp(13px,3vw,17px);font-weight:900;margin:15px 0 22px;min-height:26px}.paper{width:min(78vw,430px);aspect-ratio:1;margin:0 auto;position:relative;filter:drop-shadow(0 13px 0 #30204c22);transition:transform .35s}.paper.wiggle{animation:wiggle .35s ease}@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-4deg) scale(1.03)}75%{transform:rotate(4deg) scale(1.03)}}.outer{position:absolute;inset:0;display:grid;grid-template:1fr 1fr/1fr 1fr;z-index:3;transition:opacity .3s,transform .4s}.flap{border:4px solid white;display:grid;place-items:center;font-size:clamp(38px,9vw,74px);font-weight:1000;color:var(--ink);text-shadow:2px 3px #fff8;transition:transform .35s,filter .2s}.flap:active{filter:brightness(1.12)}.flap:nth-child(1){background:var(--pink);clip-path:polygon(0 0,100% 0,50% 100%,0 100%);padding:0 20% 20% 0;border-radius:20px 0 0 0}.flap:nth-child(2){background:var(--yellow);clip-path:polygon(0 0,100% 0,100% 100%,50% 100%);padding:0 0 20% 20%;border-radius:0 20px 0 0}.flap:nth-child(3){background:var(--blue);clip-path:polygon(0 0,50% 0,100% 100%,0 100%);padding:20% 20% 0 0;border-radius:0 0 0 20px}.flap:nth-child(4){background:var(--green);clip-path:polygon(50% 0,100% 0,100% 100%,0 100%);padding:20% 0 0 20%;border-radius:0 0 20px 0}.inner{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:5px;padding:8px;background:#fff;border:8px solid white;border-radius:20px;opacity:0;transform:scale(.7) rotate(-8deg);transition:opacity .25s,transform .4s}.paper.open .outer{opacity:0;pointer-events:none;transform:scale(.68) rotate(9deg)}.paper.open .inner{opacity:1;transform:scale(1)}.number{border:0;border-radius:13px;background:var(--yellow);color:var(--ink);font-size:clamp(22px,5vw,36px);font-weight:1000;box-shadow:inset 0 -5px #00000012;transition:transform .15s}.number:nth-child(4n+2){background:#ff9fc0}.number:nth-child(4n+3){background:#8cddff}.number:nth-child(4n){background:#a7efa9}.number:active{transform:scale(.9) rotate(-5deg)}.number:disabled{opacity:.35}.center{position:absolute;z-index:4;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border:5px solid white;border-radius:50%;background:#ff8c35;display:grid;place-items:center;font-size:30px;box-shadow:0 4px 0 #30204c22;pointer-events:none;transition:opacity .2s}.paper.open .center{opacity:0}.answer{position:absolute;inset:0;z-index:6;border:9px solid white;border-radius:24px;background:#fff7d6;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;opacity:0;transform:scale(.65) rotate(5deg);pointer-events:none;transition:opacity .25s,transform .35s;box-shadow:inset 0 0 0 5px var(--yellow)}.answer.show{opacity:1;transform:scale(1) rotate(0);pointer-events:auto}.animal{font-size:clamp(58px,13vw,100px);line-height:1;margin-bottom:8px;filter:drop-shadow(3px 4px #30204c18)}.animal-name{font-size:clamp(22px,5vw,36px);line-height:1.05;font-weight:1000;color:#ff4f91;text-transform:uppercase;letter-spacing:-.04em}.animal-joke{font-size:clamp(12px,2.7vw,16px);font-weight:900;line-height:1.35;margin:10px 0 0;max-width:290px}.again{margin-top:17px;border:0;border-radius:999px;background:var(--ink);color:#fff;padding:12px 22px;font-size:14px;font-weight:1000;box-shadow:0 5px 0 var(--pink);pointer-events:auto}.again:active{transform:translateY(3px);box-shadow:0 2px 0 var(--pink)}.tiny{font-size:11px;font-weight:800;opacity:.65;margin-top:24px}@media(max-width:440px){.game{padding-top:12px}.paper{width:min(88vw,370px)}.center{width:54px;height:54px;font-size:25px}.inner{gap:4px;padding:6px;border-width:6px}.number{border-radius:9px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main class="game"><h1 class="title">NIP NAPPER! 🤪</h1><p class="hint" id="hint">VÆLG EN FARVE! HOPLA-BANAN! 🍌</p>
+<div class="paper" id="paper"><div class="outer"><button class="flap" data-color="pink" aria-label="Vælg pink">♥</button><button class="flap" data-color="yellow" aria-label="Vælg gul">★</button><button class="flap" data-color="blue" aria-label="Vælg blå">●</button><button class="flap" data-color="green" aria-label="Vælg grøn">◆</button></div>
+<div class="inner"><button class="number" data-number="1">1</button><button class="number" data-number="2">2</button><button class="number" data-number="3">3</button><button class="number" data-number="4">4</button><button class="number" data-number="5">5</button><button class="number" data-number="6">6</button><button class="number" data-number="7">7</button><button class="number" data-number="8">8</button></div><div class="center">🤡</div>
+<section class="answer" id="answer" aria-live="polite"><div class="animal" id="animal">🦆</div><div class="animal-name" id="animalName">DU ER ET NÆBDYR!</div><p class="animal-joke" id="animalJoke"></p><button class="again" id="again">IGEN, IGEN! 🎉</button></section></div><p class="tiny">PIP PIP · PRUT PRUT · NIP NAP NUP! 💨</p></main>
+<script>
+const animals=[
+{emoji:"🦆",name:"NÆBDYR!",joke:"Du er 73 % and, 27 % støvsuger og 100 % mærkelig. Du lægger æg, men kan ikke engang lave en pandekage. KVÆK!"},
+{emoji:"🦒",name:"GIRAF!",joke:"Din hals er så lang, at du kan smage på tirsdag. Når du får hikke, vælter tre postnumre. HIK HIK!"},
+{emoji:"🐧",name:"PINGVIN!",joke:"Du går som en gammel mand i badetøfler og har altid smoking på. Mega fin – mega glat – nul kørekort!"},
+{emoji:"🦥",name:"DOVENDYR!",joke:"Du er så langsom, at din skygge er gået hjem. Du nåede at gabe tre gange, mens du læste det her. ZZZZ!"},
+{emoji:"🦩",name:"FLAMINGO!",joke:"Du står på ét ben, fordi du har glemt, hvor du parkerede det andet. PINK POWER, din lange spaghetti!"},
+{emoji:"🐸",name:"FRØ!",joke:"Du er en hoppebold med øjne. Din tunge er længere end din madpakke, og du siger RIBBIT til tandlægen!"},
+{emoji:"🦔",name:"PINDSVIN!",joke:"Du er en gående hårbørste. Krammer man dig, får man 47 nye huller i trøjen. AV FOR POKKER!"},
+{emoji:"🐙",name:"BLÆKSPRUTTE!",joke:"Du har otte arme, men kan stadig ikke finde dine sokker. Du er havets mest klistrede spaghetti. SPLAT!"}];
+const paper=document.querySelector("#paper"),hint=document.querySelector("#hint"),answer=document.querySelector("#answer");let chosenColor=null;
+document.querySelectorAll(".flap").forEach(b=>b.addEventListener("click",()=>{chosenColor=b.dataset.color;paper.classList.add("open");answer.classList.remove("show");hint.textContent="VÆLG ET TAL! 1, 2, 3… PRUT! 💨";paper.querySelectorAll(".number").forEach(n=>n.disabled=false)}));
+document.querySelectorAll(".number").forEach(b=>b.addEventListener("click",()=>{if(!chosenColor)return;const a=animals[Number(b.dataset.number)-1];document.querySelector("#animal").textContent=a.emoji;document.querySelector("#animalName").textContent="DU ER EN "+a.name;document.querySelector("#animalJoke").textContent=a.joke;answer.classList.add("show");hint.textContent="HAHA! SE HVAD DU ER BLEVET! 🤣";paper.querySelectorAll(".number").forEach(n=>n.disabled=true)}));
+function reset(){chosenColor=null;answer.classList.remove("show");paper.classList.remove("open","wiggle");void paper.offsetWidth;paper.classList.add("wiggle");paper.querySelectorAll(".number").forEach(n=>n.disabled=false);hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌"}document.querySelector("#again").addEventListener("click",reset);
+</script></body></html>
