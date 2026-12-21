@@ -29,8 +29,9 @@ button{font:inherit;cursor:pointer}.game{width:min(94vw,650px);padding:24px 12px
 .choice{border:0;border-radius:14px;background:#ffe45c;color:var(--ink);font-size:clamp(21px,5vw,36px);font-weight:1000;box-shadow:inset 0 -5px #00000012;transition:transform .15s}
 .choice:nth-child(2){background:#ffb0ca}.choice:nth-child(3){background:#a4e5ff}.choice:nth-child(4){background:#a7efa9}
 .choice:active{transform:scale(.92)}
-.origami.open-x .choices,.origami.open-y .choices{z-index:1}
-.origami.open-x .flaps,.origami.open-y .flaps{pointer-events:none}
+.origami.open-x .choices,.origami.open-y .choices,.origami.picking .choices{z-index:2}
+.origami.open-x .flaps,.origami.open-y .flaps,.origami.picking .flaps{pointer-events:none}
+.origami.picking .flaps{opacity:0}
 .choice:disabled{opacity:.35;cursor:default}
 .answer{position:absolute;inset:8px;z-index:5;border:8px solid white;border-radius:22px;background:#fff7d6;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:18px;opacity:0;transform:scale(.65) rotate(5deg);pointer-events:none;transition:opacity .25s,transform .35s;box-shadow:inset 0 0 0 5px var(--yellow)}
 .answer.show{opacity:1;transform:scale(1) rotate(0);pointer-events:auto}
@@ -98,7 +99,7 @@ function showResult(index){
 document.querySelectorAll(".flap").forEach((b,i)=>b.addEventListener("click",async()=>{
  if(phase!=="color"||opening)return;
  phase="counting-color";const letters={pink:"PINK",yellow:"GUL",blue:"BLÅ",green:"GRØN"}[b.dataset.color];hint.textContent="NIP NAP NIP NAP… "+letters+"!";await countOpen(letters.length);
- phase="number";hint.textContent="VÆLG ET TAL! SÅ NAPPER VI VIDERE!";showChoices(["1","2","3","4"]);
+ phase="number";origami.classList.add("picking");hint.textContent="VÆLG ET TAL! SÅ NAPPER VI VIDERE!";showChoices(["1","2","3","4"]);
 }));
 choices.forEach((b,i)=>b.addEventListener("click",async()=>{
  if(opening||!(phase==="number"||phase==="animal"))return;
@@ -107,10 +108,10 @@ choices.forEach((b,i)=>b.addEventListener("click",async()=>{
   phase="counting-number";hint.textContent="NIP NAP NIP NAP… "+value+" GANGE!";await countOpen(value);
   phase="animal";hint.textContent="VÆLG EN FLAP – HVAD GEMMER SIG DERINDE?";showChoices(["5","6","7","8"]);
  }else{
-  phase="revealing";selectedAnimal=(value-1)%8;origami.classList.remove("open-x","open-y");origami.classList.add(i%2===0?"open-x":"open-y");await wait(450);showResult(selectedAnimal);
+  phase="revealing";selectedAnimal=(value-1)%8;origami.classList.remove("picking","open-x","open-y");origami.classList.add(i%2===0?"open-x":"open-y");await wait(450);showResult(selectedAnimal);
  }
 }));
-function reset(){phase="color";count=0;opening=false;answer.classList.remove("show");origami.classList.remove("open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"])}
+function reset(){phase="color";count=0;opening=false;answer.classList.remove("show");origami.classList.remove("picking","open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"])}
 document.querySelector("#again").addEventListener("click",reset);
 </script>
 </body></html>
