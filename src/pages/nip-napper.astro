@@ -132,11 +132,12 @@ let audioContext=null;
 function warmAudio(){
  try{
   audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
-  if(audioContext.state==="suspended")audioContext.resume();
+  if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
  }catch(e){}
 }
 document.addEventListener("pointerdown",warmAudio,{capture:true,passive:true});
 document.addEventListener("touchstart",warmAudio,{capture:true,passive:true});
+document.addEventListener("keydown",warmAudio,{capture:true});
 function sound(kind="pop"){
  try{
   warmAudio();if(!audioContext)return;
