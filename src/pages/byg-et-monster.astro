@@ -131,6 +131,7 @@ function startDrag(e,source,existingId=null){
  const value=source.dataset.value,kind=source.dataset.kind;
  const rect=source.getBoundingClientRect();const ghost=document.createElement("div");ghost.className="drag-ghost";ghost.textContent=existingId?getPart(existingId)?.value:value;document.body.appendChild(ghost);
  drag={pointerId:e.pointerId,source,existingId,kind,value,ghost,startX:e.clientX,startY:e.clientY,moved:false};
+ try{source.setPointerCapture(e.pointerId)}catch(err){}
  moveGhost(e.clientX,e.clientY);
 }
 function moveGhost(x,y){if(drag){drag.ghost.style.left=x+"px";drag.ghost.style.top=y+"px"}}
@@ -146,7 +147,7 @@ document.addEventListener("pointerup",e=>{
  if(d.existingId){if(overTrash){parts=parts.filter(p=>p.id!==d.existingId);selected=null;redraw();beep(220)}else{const p=getPart(d.existingId);if(p){const pos=stagePoint(e.clientX,e.clientY);p.x=pos.x;p.y=pos.y;renderPart(p);selectPart(p.id)}}}
  else{
   const r=stage.getBoundingClientRect(),inside=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
-  if(inside){const pos=d.moved?stagePoint(e.clientX,e.clientY):center;makePart(d.kind,d.value,pos.x,pos.y);beep(520)}
+  if(inside||(!d.moved&&d.kind&&d.value)){const pos=inside&&d.moved?stagePoint(e.clientX,e.clientY):center;makePart(d.kind,d.value,pos.x,pos.y);beep(520)}
  }
 });
 document.addEventListener("pointercancel",()=>{if(drag){drag.ghost.remove();drag=null;trash.classList.remove("hot")}});
