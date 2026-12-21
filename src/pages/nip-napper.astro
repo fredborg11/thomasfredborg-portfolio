@@ -193,6 +193,7 @@ choices.forEach((b,i)=>b.addEventListener("click",async()=>{
  }
 }));
 function reset(){phase="color";count=0;opening=false;answer.classList.remove("show");learning.classList.remove("show");face.classList.remove("talking");origami.classList.remove("picking","open-x","open-y");hint.textContent="VÆLG EN FARVE! HOPLA-BANAN! 🍌";showChoices(["1","2","3","4"])}
-document.querySelector("#again").addEventListener("click",reset);\ndocument.querySelector("#hear").addEventListener("click",()=>animalSound(selectedAnimal));
+document.querySelector("#again").addEventListener("click",reset);
+document.querySelector("#hear").addEventListener("click",()=>animalSound(selectedAnimal));
 </script>
 </body></html>
